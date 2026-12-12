@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.2
+
+- Stable release tags now publish the six trueup crates after binary verification.
+  A clean installation from crates.io checks the CLI version before the
+  English and Turkish installation instructions advance.
+- No changes to comparison, planning or apply behavior.
+
 ## v0.8.1
 
 ### Fixed

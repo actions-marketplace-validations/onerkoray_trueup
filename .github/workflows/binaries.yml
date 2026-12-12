@@ -26,9 +26,9 @@ jobs:
         run: |
           set -euo pipefail
           version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')"
-          cp README.md README.tr.md "$RUNNER_TEMP/"
-          (cd "$RUNNER_TEMP" && python3 "$GITHUB_WORKSPACE/.github/update_install.py" "v$version")
-          cargo publish --locked --registry crates-io --dry-run -ptrueup-core -ptrueup-plan -ptrueup-sql -ptrueup-connect -ptrueup-engine -ptrueup-cli
+          python3 .github/update_install.py "v$version"
+          test -z "$(git status --porcelain -- . ':!README.md' ':!README.tr.md')"
+          cargo publish --allow-dirty --locked --registry crates-io --dry-run -ptrueup-core -ptrueup-plan -ptrueup-sql -ptrueup-connect -ptrueup-engine -ptrueup-cli
 
   package:
     if: inputs.check_only != true
@@ -74,6 +74,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo +stable build --locked --release -p trueup-cli --target $env:TARGET
           exit $LASTEXITCODE
+      - name: Pin installation instructions inside stable archives
+        if: github.ref_type == 'tag' && !contains(github.ref_name, '-') && !contains(github.ref_name, '+')
+        shell: bash
+        run: |
+          py=$(command -v python3 || command -v python)
+          "$py" .github/update_install.py "$GITHUB_REF_NAME"
       - name: Package and checksum
         shell: pwsh
         run: |
@@ -232,8 +238,11 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --locked --workspace
+          # Only the two generated README pins may differ from the release tag.
+          python3 .github/update_install.py "$TAG"
+          test -z "$(git status --porcelain -- . ':!README.md' ':!README.tr.md')"
           read -ra names <<< "$PENDING"
-          cargo publish --locked --registry crates-io --dry-run "${names[@]/#/-p}"
+          cargo publish --allow-dirty --locked --registry crates-io --dry-run "${names[@]/#/-p}"
       - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
         if: steps.plan.outputs.pending != ''
         id: auth
@@ -245,7 +254,8 @@ jobs:
         run: |
           set -euo pipefail
           read -ra names <<< "$PENDING"
-          cargo publish --registry crates-io --locked --no-verify "${names[@]/#/-p}"
+          test -z "$(git status --porcelain -- . ':!README.md' ':!README.tr.md')"
+          cargo publish --allow-dirty --registry crates-io --locked --no-verify "${names[@]/#/-p}"
 
   install:
     needs: registry
