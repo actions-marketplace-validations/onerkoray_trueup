@@ -1,8 +1,18 @@
 # Changelog
 
-## Unreleased
+## v0.8.1
+
+### Fixed
+
+- The GitHub Action uses PowerShell to unpack verified Windows releases
+  on runners without `unzip`.
+- Releases stay in draft until all four archives and their SHA-256 files
+  have been uploaded and verified. The Apple Silicon smoke test now runs
+  before publication.
 
 ### Changed
+
+- Updated dependencies and the artifact download action.
 
 - The page follows the korayoner.dev site kit (scripts/kit/): one head with canonical address, theme colours, a favicon set (SVG, ICO, 96 px PNG, touch icon) and a social card (og.png); the family logo tile; a footer with the licence, the source and the other projects. CI checks that the page still matches the kit.
 
