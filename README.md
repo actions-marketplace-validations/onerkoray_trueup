@@ -21,7 +21,7 @@ Download **v0.8.1**, extract the archive, and put `trueup` or `trueup.exe` on yo
 Install [trueup-cli from crates.io](https://crates.io/crates/trueup-cli) with Rust 1.89 or later and a C toolchain for bundled SQLite. The executable is named `trueup`.
 
 ```sh
-cargo install --locked trueup-cli --version 0.8.0
+cargo install --locked trueup-cli --version 0.8.1
 trueup --version
 ```
 

@@ -17,7 +17,7 @@ GitHub Releases üzerinden **v0.8.1** arşivini indir, aç ve `trueup` ya da `tr
 [crates.io üzerinden](https://crates.io/crates/trueup-cli) kurulum için Rust 1.89 veya üzeri ve SQLite derlemesi için bir C derleyicisi gerekir.
 
 ```sh
-cargo install --locked trueup-cli --version 0.8.0
+cargo install --locked trueup-cli --version 0.8.1
 trueup --version
 ```
 
