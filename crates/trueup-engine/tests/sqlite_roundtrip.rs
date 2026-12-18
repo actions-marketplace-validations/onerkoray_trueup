@@ -24,10 +24,10 @@ CREATE TABLE audit (event TEXT, at DATETIME);
 const SOURCE: &str = "
 INSERT INTO region VALUES (1, 'EMEA'), (2, 'APAC'), (4, 'LATAM');
 INSERT INTO customer VALUES
-  (1, 1, 'a@x.io', '10.50', 1, '2024-01-01 10:00:00.123456', X'00ff'),
-  (2, 2, 'b@x.io', '0.00',  0, '2024-01-02 11:00:00', NULL),
-  (3, 4, 'c@x.io', NULL,    1, '2024-01-03 12:00:00', X'01'),
-  (5, 4, 'O''Brien@x.io', '7', 0, NULL, NULL);
+  (1, 1, 'a@x.test', '10.50', 1, '2024-01-01 10:00:00.123456', X'00ff'),
+  (2, 2, 'b@x.test', '0.00',  0, '2024-01-02 11:00:00', NULL),
+  (3, 4, 'c@x.test', NULL,    1, '2024-01-03 12:00:00', X'01'),
+  (5, 4, 'O''Brien@x.test', '7', 0, NULL, NULL);
 INSERT INTO employee VALUES (1, NULL, 'ceo'), (2, 1, 'cto'), (3, 2, 'dev'), (4, 3, 'intern');
 INSERT INTO audit VALUES ('boot', '2024-01-01');
 ";
@@ -35,9 +35,9 @@ INSERT INTO audit VALUES ('boot', '2024-01-01');
 const TARGET: &str = "
 INSERT INTO region VALUES (1, 'EMEA'), (2, 'Asia-Pacific'), (3, 'NA');
 INSERT INTO customer VALUES
-  (1, 1, 'a@x.io', '10.5', 1, '2024-01-01 10:00:00.123456', X'00ff'),
-  (2, 2, 'b@x.io', '0.00', 1, '2024-01-02 11:00:00', NULL),
-  (4, 3, 'd@x.io', '1.00', 0, NULL, NULL);
+  (1, 1, 'a@x.test', '10.5', 1, '2024-01-01 10:00:00.123456', X'00ff'),
+  (2, 2, 'b@x.test', '0.00', 1, '2024-01-02 11:00:00', NULL),
+  (4, 3, 'd@x.test', '1.00', 0, NULL, NULL);
 INSERT INTO employee VALUES (1, NULL, 'ceo'), (7, 1, 'old'), (8, 7, 'older');
 ";
 
@@ -77,7 +77,7 @@ async fn round_trip_and_inverse() {
     // The file round trip is part of the contract.
     let plan = Plan::from_json(&plan.to_json()).expect("plan file");
     let script = trueup_sql::render_script(&plan, trueup_sql::Dialect::Sqlite);
-    assert!(script.contains("O''Brien@x.io"));
+    assert!(script.contains("O''Brien@x.test"));
 
     let mut t = Connection::open(&dst).await.expect("target");
     let exec = apply(&plan, &mut t, ApplyOptions::default()).await.expect("apply");

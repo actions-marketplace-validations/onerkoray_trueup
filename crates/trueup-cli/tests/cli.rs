@@ -48,7 +48,7 @@ fn masked_copy_passes_only_when_exactly_the_masked_columns_differ() {
     let prod = users(
         &dir,
         "prod.db",
-        "INSERT INTO users VALUES (1,'ada@x.io','+90 555','pro'),(2,'bo@x.io','+90 556','free'),(3,'cy@x.io',NULL,'pro');",
+        "INSERT INTO users VALUES (1,'ada@x.test','+90 555','pro'),(2,'bo@x.test','+90 556','free'),(3,'cy@x.test',NULL,'pro');",
     );
     let masked = users(
         &dir,
@@ -58,7 +58,7 @@ fn masked_copy_passes_only_when_exactly_the_masked_columns_differ() {
     let leaky = users(
         &dir,
         "leaky.db",
-        "INSERT INTO users VALUES (1,'u1@example.test','+00 000','pro'),(2,'bo@x.io','+00 001','pro'),(3,'u3@example.test',NULL,'pro');",
+        "INSERT INTO users VALUES (1,'u1@example.test','+00 000','pro'),(2,'bo@x.test','+00 001','pro'),(3,'u3@example.test',NULL,'pro');",
     );
     let expect = "users.email,users.phone";
 
