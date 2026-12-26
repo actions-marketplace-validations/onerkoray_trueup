@@ -136,6 +136,19 @@ fn parse_timestamptz(t: &str) -> Option<i128> {
     parse_naive_datetime(t).map(naive_to_nanos)
 }
 
+/// Decode database timestamps strictly. Missing offsets and invalid dates stay unparsed.
+pub fn parse_temporal(s: &str, logical: LogicalType) -> Option<Value> {
+    match logical {
+        LogicalType::Date => NaiveDate::parse_from_str(s, "%Y-%m-%d").ok().map(Value::from_naive_date),
+        LogicalType::Time => NaiveTime::parse_from_str(s, "%H:%M:%S%.f").ok().map(Value::from_naive_time),
+        LogicalType::Timestamp => {
+            NaiveDateTime::parse_from_str(s, "%Y-%m-%d %H:%M:%S%.f").ok().map(Value::from_naive_datetime)
+        }
+        LogicalType::TimestampTz => DateTime::parse_from_str(s, "%Y-%m-%d %H:%M:%S%.f%#z").ok().map(Value::from_utc),
+        _ => None,
+    }
+}
+
 /// Applies the profile to an already-coerced value.
 pub fn normalize(v: Value, rule: &ColumnRule, profile: &Profile) -> Value {
     match v {
@@ -278,5 +291,13 @@ mod tests {
         assert_eq!(prepare(&Value::Text("ab  ".into()), &r, &p).value, Value::Text("ab".into()));
         let r = rule(LogicalType::Uuid);
         assert!(prepare(&Value::Text("nope".into()), &r, &p).coercion_failed);
+    }
+    #[test]
+    fn database_timestamp_offsets() {
+        for text in ["1970-01-01 03:00:00.5+03", "1970-01-01 05:30:00.5+0530", "1969-12-31 20:30:00.5-03:30"] {
+            assert_eq!(parse_temporal(text, LogicalType::TimestampTz), Some(Value::TimestampTz(500_000_000)));
+        }
+        assert!(parse_temporal("2023-02-29", LogicalType::Date).is_none());
+        assert!(parse_temporal("2024-01-01 12:34:56", LogicalType::TimestampTz).is_none());
     }
 }

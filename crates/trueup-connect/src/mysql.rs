@@ -2,10 +2,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use chrono::NaiveDate;
 use futures_util::TryStreamExt;
 use mysql_async::prelude::Queryable;
 use mysql_async::{Conn, Opts, OptsBuilder, Row, TxOpts, Value as Cell};
+use time::{Date, Month, Time};
 use trueup_core::{Catalog, Column, Decimal, ForeignKey, LogicalType, Profile, Table, TableName, Value};
 use trueup_plan::TablePlan;
 use trueup_sql::fingerprint::{FpColumn, KeyColumn, KeyRange, boundary_query, count_query, segment_query};
@@ -480,21 +480,15 @@ fn decode(cell: Cell, logical: LogicalType) -> Option<Value> {
             Value::Uuid(hex::decode(text).ok()?.try_into().ok()?)
         }
         (Cell::Date(y, m, d, h, min, sec, micros), L::Date | L::Timestamp | L::TimestampTz) => {
-            let date = NaiveDate::from_ymd_opt(y.into(), m.into(), d.into())?;
+            let date = Date::from_calendar_date(y.into(), Month::try_from(m).ok()?, d).ok()?;
             if logical == L::Date {
-                Value::from_naive_date(date)
+                Value::from(date)
             } else {
-                let timestamp = date.and_hms_micro_opt(h.into(), min.into(), sec.into(), micros)?;
-                if logical == L::TimestampTz {
-                    Value::from_utc(timestamp.and_utc())
-                } else {
-                    Value::from_naive_datetime(timestamp)
-                }
+                let timestamp = date.with_hms_micro(h, min, sec, micros).ok()?;
+                if logical == L::TimestampTz { Value::from(timestamp.assume_utc()) } else { Value::from(timestamp) }
             }
         }
-        (Cell::Time(false, 0, h, m, s, micros), L::Time) => {
-            Value::from_naive_time(chrono::NaiveTime::from_hms_micro_opt(h.into(), m.into(), s.into(), micros)?)
-        }
+        (Cell::Time(false, 0, h, m, s, micros), L::Time) => Value::from(Time::from_hms_micro(h, m, s, micros).ok()?),
         _ => return None,
     })
 }
